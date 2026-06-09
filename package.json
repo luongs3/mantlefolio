@@ -1,0 +1,39 @@
+{
+  "name": "mantlefolio",
+  "version": "1.0.0",
+  "description": "Autonomous AI wealth manager for Mantle's RWA stack — every allocation decision executed and recorded on-chain.",
+  "type": "module",
+  "scripts": {
+    "compile": "hardhat compile",
+    "deploy": "node --env-file=.env scripts/deploy.mjs",
+    "rebalance": "node --env-file=.env node_modules/.bin/tsx agent/index.ts",
+    "serve": "node --env-file=.env node_modules/.bin/tsx server/api.ts",
+    "test": "node --env-file=.env node_modules/.bin/tsx test/run.ts"
+  },
+  "keywords": [
+    "mantle",
+    "ai-agent",
+    "rwa",
+    "portfolio",
+    "web3",
+    "solidity",
+    "hackathon"
+  ],
+  "author": "luongs3",
+  "license": "MIT",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox-mocha-ethers": "^3.0.7",
+    "@nomicfoundation/hardhat-verify": "^3.0.19",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "hardhat": "^3.8.0"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "ethers": "^6.13.0",
+    "express": "^5.2.1",
+    "solc": "^0.8.28",
+    "tsx": "^4.22.4"
+  }
+}

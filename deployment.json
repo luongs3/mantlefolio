@@ -1,0 +1,20 @@
+{
+  "network": "mantleSepolia",
+  "chainId": 5003,
+  "deployer": "0x3cFAb06532aA3f09d4C44EfBd14fbb319ed7BaAd",
+  "agent": "0x3cFAb06532aA3f09d4C44EfBd14fbb319ed7BaAd",
+  "complete": true,
+  "deployedAt": "2026-06-09T07:16:40.043Z",
+  "contracts": {
+    "FolioVault": "0x78EF75805de06E00E7F27F6D9Dc4235004A4Fb65",
+    "USDY": "0xE4b0bf87F9039A6f18d198b0385985A59185Bde0",
+    "mETH": "0x156DC0c90d35226Df8968352765B6F5A72D48561",
+    "FBTC": "0xbBfdA5b687D4EA4cA6AD9e390a3a53317B2BBC36"
+  },
+  "explorer": {
+    "FolioVault": "https://sepolia.mantlescan.xyz/address/0x78EF75805de06E00E7F27F6D9Dc4235004A4Fb65",
+    "USDY": "https://sepolia.mantlescan.xyz/address/0xE4b0bf87F9039A6f18d198b0385985A59185Bde0",
+    "mETH": "https://sepolia.mantlescan.xyz/address/0x156DC0c90d35226Df8968352765B6F5A72D48561",
+    "FBTC": "https://sepolia.mantlescan.xyz/address/0xbBfdA5b687D4EA4cA6AD9e390a3a53317B2BBC36"
+  }
+}

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MantleFolio — Autonomous AI RWA Portfolio on Mantle</title>
+<style>
+  :root{
+    --bg:#0b0e14; --panel:#141925; --panel2:#1b2130; --line:#26304a;
+    --txt:#e6edf6; --mut:#8b97ad; --acc:#5b8cff; --good:#36d399; --warn:#fbbd23;
+    --usdy:#36d399; --meth:#5b8cff; --fbtc:#fbbd23;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#16203a 0,var(--bg) 55%);color:var(--txt);
+    font:15px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1040px;margin:0 auto;padding:28px 20px 60px}
+  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .logo{width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,#5b8cff,#36d399);
+    display:grid;place-items:center;font-weight:800;color:#06101f}
+  h1{font-size:20px;margin:0}
+  .sub{color:var(--mut);font-size:13px;margin-top:2px}
+  .pill{margin-left:auto;display:inline-flex;gap:8px;align-items:center;background:var(--panel);
+    border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;color:var(--mut)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 10px var(--good)}
+  .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;margin-top:22px}
+  @media(max-width:820px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .card h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:0 0 14px}
+  .alloc-row{display:flex;align-items:center;gap:12px;margin:12px 0}
+  .alloc-row .name{width:54px;font-weight:700}
+  .bar{flex:1;height:14px;background:var(--panel2);border-radius:8px;overflow:hidden}
+  .bar>span{display:block;height:100%;border-radius:8px;transition:width .6s ease}
+  .alloc-row .val{width:64px;text-align:right;color:var(--mut)}
+  .meta{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:8px;color:var(--mut);font-size:13px}
+  .meta b{color:var(--txt);font-weight:600}
+  a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+  button{background:linear-gradient(135deg,#5b8cff,#3a6cf0);color:#fff;border:0;border-radius:11px;
+    padding:11px 16px;font-weight:700;cursor:pointer;font-size:14px}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .ghost{background:var(--panel2);border:1px solid var(--line);color:var(--txt)}
+  .btns{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--mut);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+  .tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700}
+  .tag.llm{background:rgba(91,140,255,.15);color:#9bb8ff}
+  .tag.heuristic{background:rgba(251,189,35,.15);color:#fbd45f}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+  .out{margin-top:14px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;padding:14px;
+    font-family:ui-monospace,Menlo,monospace;font-size:12.5px;white-space:pre-wrap;color:#c7d3e6;display:none}
+  .legend{display:flex;gap:16px;font-size:12px;color:var(--mut);margin-top:4px}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+  .err{color:#ff6b6b}
+  footer{margin-top:34px;color:var(--mut);font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">MF</div>
+    <div>
+      <h1>MantleFolio</h1>
+      <div class="sub">Autonomous AI wealth manager for Mantle RWAs — every allocation decided by AI &amp; recorded on-chain</div>
+    </div>
+    <span class="pill"><span class="dot"></span><span id="net">Mantle Sepolia</span></span>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Current allocation</h2>
+      <div id="alloc"><div class="sub">Loading on-chain state…</div></div>
+      <div class="legend">
+        <span><i style="background:var(--usdy)"></i>USDY · treasuries</span>
+        <span><i style="background:var(--meth)"></i>mETH · staked ETH</span>
+        <span><i style="background:var(--fbtc)"></i>FBTC · wrapped BTC</span>
+      </div>
+      <div class="meta" id="vmeta"></div>
+    </div>
+
+    <div class="card">
+      <h2>The AI agent</h2>
+      <p class="sub" style="margin-top:0">The agent reads a live market brief, asks an LLM (Z.AI GLM) for a target allocation within the vault's on-chain mandate, then signs the rebalance — executing and recording the decision on Mantle.</p>
+      <div class="btns">
+        <button id="dry">Run AI agent (preview)</button>
+        <button id="live" class="ghost" title="Writes the decision on-chain (if enabled)">Execute on-chain ↗</button>
+      </div>
+      <div class="out" id="out"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>On-chain AI decision log</h2>
+    <div id="decisions"><div class="sub">Loading…</div></div>
+  </div>
+
+  <footer>
+    Open-source · MIT · Built for the Mantle Turing Test Hackathon 2026 ·
+    <a id="vlink" target="_blank" rel="noopener">Vault on Mantle Explorer ↗</a>
+  </footer>
+</div>
+
+<script>
+const COLORS=["var(--usdy)","var(--meth)","var(--fbtc)"];
+const ASSETS=["USDY","mETH","FBTC"];
+const $=s=>document.querySelector(s);
+
+async function jget(u){const r=await fetch(u);if(!r.ok)throw new Error((await r.json()).error||r.status);return r.json();}
+async function jpost(u,b){const r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);return d;}
+
+function renderAlloc(alloc){
+  $("#alloc").innerHTML = alloc.map((bps,i)=>`
+    <div class="alloc-row">
+      <span class="name">${ASSETS[i]}</span>
+      <span class="bar"><span style="width:${bps/100}%;background:${COLORS[i]}"></span></span>
+      <span class="val">${(bps/100).toFixed(1)}%</span>
+    </div>`).join("");
+}
+
+async function loadVault(){
+  const v=await jget("/api/vault");
+  $("#net").textContent=v.network;
+  $("#vlink").href=v.explorer;
+  $("#vmeta").innerHTML=`<span>Profile: <b>${v.riskProfileName}</b></span>
+    <span>Min stable: <b>${(v.mandate.minStableBps/100)}%</b></span>
+    <span>Max volatile: <b>${(v.mandate.maxVolatileBps/100)}%</b></span>
+    <span>Max shift: <b>${(v.mandate.maxShiftBps/100)}%</b></span>
+    <span>Vault: <a href="${v.explorer}" target="_blank" class="mono">${v.address.slice(0,8)}…${v.address.slice(-6)}</a></span>`;
+}
+async function loadPortfolio(){const p=await jget("/api/portfolio");renderAlloc(p.allocationBps);}
+async function loadDecisions(){
+  const d=await jget("/api/decisions?limit=15");
+  if(!d.decisions.length){$("#decisions").innerHTML='<div class="sub">No decisions yet.</div>';return;}
+  $("#decisions").innerHTML=`<table><thead><tr>
+    <th>#</th><th>When</th><th>USDY / mETH / FBTC</th><th>Conf.</th><th>Rationale hash</th></tr></thead><tbody>${
+    d.decisions.map(x=>`<tr>
+      <td>${x.id}</td>
+      <td>${new Date(x.timestamp*1000).toLocaleString()}</td>
+      <td class="mono">${x.allocationBps.map(b=>(b/100).toFixed(0)+"%").join(" / ")}</td>
+      <td>${(x.confidenceBps/100).toFixed(0)}%</td>
+      <td class="mono">${x.rationaleHash.slice(0,10)}…</td></tr>`).join("")}</tbody></table>`;
+}
+
+async function runAgent(live){
+  const out=$("#out"); out.style.display="block"; out.classList.remove("err");
+  out.textContent="Agent running: FETCH market → REASON (LLM) → CLAMP to mandate"+(live?" → ACT on-chain…":"…");
+  $("#dry").disabled=$("#live").disabled=true;
+  try{
+    const r=await jpost("/api/rebalance",{dryRun:!live});
+    let t=`brain: ${r.brain}${r.model!=="none"?" ("+r.model+")":""}\n`;
+    t+=`market: BTC ${r.market.btc.change24h??"n/a"}% · ETH ${r.market.eth.change24h??"n/a"}% (24h)\n`;
+    t+=`proposal bps: [${r.proposalBps}]\n`;
+    t+=`final (mandate-clamped): [${r.finalBps}]  →  USDY ${(r.finalBps[0]/100)}% / mETH ${(r.finalBps[1]/100)}% / FBTC ${(r.finalBps[2]/100)}%\n`;
+    t+=`confidence: ${(r.confidenceBps/100)}%\n`;
+    t+=`rationale: ${r.rationale||"—"}\n`;
+    t+=`rationaleHash: ${r.rationaleHash}\n`;
+    if(r.onchain){t+=`\n✅ recorded on-chain — decision #${r.onchain.id}\n   tx: ${r.onchain.txExplorer}`;}
+    else if(live){t+="\n(on-chain writes are disabled on this demo)";}
+    else{t+="\n(preview only — click “Execute on-chain” to record it)";}
+    out.textContent=t;
+    await loadPortfolio(); await loadDecisions();
+  }catch(e){out.classList.add("err");out.textContent="Error: "+e.message;}
+  $("#dry").disabled=$("#live").disabled=false;
+}
+
+$("#dry").onclick=()=>runAgent(false);
+$("#live").onclick=()=>runAgent(true);
+(async()=>{try{await loadVault();await loadPortfolio();await loadDecisions();}catch(e){$("#alloc").innerHTML='<div class="err">Failed to load: '+e.message+'</div>';}})();
+</script>
+</body>
+</html>
